@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Redefinição de senha da plataforma TocaAí.">
+  <title>Redefinir senha | TocaAí</title>
+  <link rel="stylesheet" href="./styles.css">
+  <style>
+    .password-page{min-height:100vh;display:grid;place-items:center;padding:32px 0}
+    .password-card{width:min(520px,92%)}
+    .password-card .logo{display:inline-block;margin-bottom:20px}
+    .password-card h1{margin:0 0 8px}
+    .password-card>p{color:var(--muted);margin:0 0 22px}
+    .password-card form{grid-template-columns:1fr}
+    .password-help{color:var(--muted);font-size:.9rem}
+    .back-link{display:inline-block;margin-top:18px;color:#c4b5fd;text-decoration:none;font-weight:700}
+    .back-link:hover{text-decoration:underline}
+  </style>
+</head>
+<body>
+  <main class="password-page">
+    <section class="panel password-card" aria-labelledby="pageTitle">
+      <a class="logo" href="./index.html">Toca<span>Aí</span> 🎵</a>
+      <h1 id="pageTitle">Crie sua nova senha</h1>
+      <p>Digite e confirme uma nova senha com pelo menos oito caracteres.</p>
+
+      <div id="mensagem" class="notice" role="status" aria-live="polite"></div>
+
+      <form id="formNovaSenha">
+        <div class="field full">
+          <label for="novaSenha">Nova senha</label>
+          <input id="novaSenha" type="password" minlength="8" maxlength="72" autocomplete="new-password" required>
+          <small class="password-help">Use pelo menos 8 caracteres.</small>
+        </div>
+
+        <div class="field full">
+          <label for="confirmarSenha">Confirmar nova senha</label>
+          <input id="confirmarSenha" type="password" minlength="8" maxlength="72" autocomplete="new-password" required>
+        </div>
+
+        <button id="btnSalvar" class="btn full" type="submit">Redefinir senha</button>
+      </form>
+
+      <a class="back-link" href="./index.html">← Voltar para o TocaAí</a>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./config.js"></script>
+  <script>
+    'use strict';
+    const form = document.querySelector('#formNovaSenha');
+    const mensagem = document.querySelector('#mensagem');
+    const botao = document.querySelector('#btnSalvar');
+
+    function mostrar(texto, tipo = 'ok') {
+      mensagem.textContent = texto;
+      mensagem.className = `notice ${tipo}`;
+    }
+
+    async function verificarRecuperacao() {
+      const { data, error } = await supabaseClient.auth.getSession();
+      if (error) {
+        mostrar('Não foi possível validar o link de recuperação. Solicite um novo e-mail.', 'error');
+        form.classList.add('hidden');
+        return;
+      }
+      if (!data.session) {
+        mostrar('Este link é inválido ou expirou. Volte ao TocaAí e solicite uma nova recuperação de senha.', 'error');
+        form.classList.add('hidden');
+      }
+    }
+
+    supabaseClient.auth.onAuthStateChange((event) => {
+      if (event === 'PASSWORD_RECOVERY') {
+        form.classList.remove('hidden');
+        mostrar('Link confirmado. Agora cadastre sua nova senha.');
+      }
+    });
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const senha = document.querySelector('#novaSenha').value;
+      const confirmacao = document.querySelector('#confirmarSenha').value;
+
+      if (senha.length < 8) {
+        mostrar('A senha deve ter pelo menos 8 caracteres.', 'error');
+        return;
+      }
+      if (senha !== confirmacao) {
+        mostrar('As senhas não coincidem.', 'error');
+        return;
+      }
+
+      botao.disabled = true;
+      botao.textContent = 'Salvando...';
+
+      const { error } = await supabaseClient.auth.updateUser({ password: senha });
+      if (error) {
+        mostrar(error.message || 'Não foi possível redefinir a senha.', 'error');
+        botao.disabled = false;
+        botao.textContent = 'Redefinir senha';
+        return;
+      }
+
+      await supabaseClient.auth.signOut();
+      form.reset();
+      form.classList.add('hidden');
+      mostrar('Senha redefinida com sucesso. Você já pode voltar e fazer login.');
+      botao.disabled = false;
+      botao.textContent = 'Redefinir senha';
+    });
+
+    document.addEventListener('DOMContentLoaded', verificarRecuperacao);
+  </script>
+</body>
+</html>
