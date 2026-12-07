@@ -38,6 +38,36 @@ $('#formMusico')?.addEventListener('submit',async e=>{e.preventDefault();try{con
 $('#formRecuperacao')?.addEventListener('submit',async e=>{e.preventDefault();try{await sendRecovery($('#recEmail').value.trim().toLowerCase());notice('#recMensagem','Se o e-mail estiver cadastrado, o link de recuperação será enviado.')}catch(err){notice('#recMensagem',errorMessage(err),'error')}});
 $('#btnReenviar')?.addEventListener('click',async()=>{if(Date.now()<TOCAI.resendAt)return;try{await sendRecovery(TOCAI.recoveryEmail||$('#recEmail').value.trim().toLowerCase());notice('#recMensagem','Solicitação reenviada. Verifique sua caixa de entrada.')}catch(err){notice('#recMensagem',errorMessage(err),'error')}});
 $('#formPedido')?.addEventListener('submit',async e=>{e.preventDefault();try{if(!TOCAI.user||TOCAI.profile?.user_type!=='contratante')throw new Error('Entre como contratante.');const hours=Number($('#pHoras').value),rate=Number($('#pValorHora').value);const {error}=await supabaseClient.from('hiring_requests').insert({contractor_id:TOCAI.user.id,musician_id:$('#pMusicoId').value,event_date:$('#pData').value,duration_hours:hours,event_location:$('#pLocal').value.trim(),estimated_value:hours*rate,message:$('#pMensagem').value.trim()||null,status:'pendente'});if(error)throw error;alert('Solicitação enviada ao músico.');e.target.reset();$('#modal').classList.add('hidden')}catch(err){alert(errorMessage(err))}});
+const MERCADO_PAGO_PLAN_URL =
+  "https://mpago.la/1t8cj3b";
 
+document
+  .querySelector("#btnAssinarMusico")
+  ?.addEventListener("click", () => {
+    if (
+      !TOCAI.user ||
+      TOCAI.profile?.user_type !== "musico"
+    ) {
+      notice(
+        "#assinaturaMensagem",
+        "Entre com uma conta de músico para assinar.",
+        "error"
+      );
+
+      scrollToId("acesso");
+      return;
+    }
+
+    window.open(
+      MERCADO_PAGO_PLAN_URL,
+      "_blank",
+      "noopener,noreferrer"
+    );
+
+    notice(
+      "#assinaturaMensagem",
+      "O Mercado Pago foi aberto em outra aba."
+    );
+  });
 supabaseClient.auth.onAuthStateChange(async(_event,session)=>{TOCAI.user=session?.user||null;if(TOCAI.user){try{await loadProfile();await savePendingMusician()}catch(e){console.error(e)}}else TOCAI.profile=null;updateSession()});
 document.addEventListener('DOMContentLoaded',async()=>{try{await loadSession();await savePendingMusician();await searchMusicians()}catch(e){console.error(e);$('#lista').innerHTML='<div class="empty">Não foi possível carregar os músicos.</div>'}});
