@@ -1,238 +1,40 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="TocaAí: encontre e contrate músicos por nome, estilo, cidade, agenda e valor por hora.">
-  <title>TocaAí | Encontre o som ideal</title>
-  <link rel="stylesheet" href="./styles.css">
-</head>
-<body>
-  <header>
-    <nav class="container">
-      <a class="logo" href="./index.html">Toca<span>Aí</span> 🎵</a>
-      <div class="nav-links">
-        <button type="button" data-go="buscar">Procurar músicos</button>
-        <button type="button" data-go="como">Como funciona</button>
-        <span id="sessaoInfo"></span>
-        <button id="btnSessao" class="btn small" type="button" data-action="login">Entrar / Cadastrar</button>
-      </div>
-    </nav>
-  </header>
-
-  <main>
-    <section class="hero">
-      <div class="container hero-grid">
-        <div>
-          <span class="tag">🎤 Música ao vivo para cada ocasião</span>
-          <h1>O talento certo<br><span class="gradient">toca aqui.</span></h1>
-          <p>Encontre músicos por nome, estilo, cidade de atuação, disponibilidade e valor por hora.</p>
-          <div class="actions">
-            <button class="btn" type="button" data-go="buscar">Quero contratar</button>
-            <button class="btn secondary" type="button" data-go="cadastro" data-tab="musico">Sou músico</button>
-          </div>
-        </div>
-        <div class="hero-card">
-          <div class="equalizer" aria-label="Animação de equalizador"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-          <h2>Seu evento. Seu ritmo.</h2>
-          <p>Perfis, agenda e valores reunidos em um só lugar.</p>
-        </div>
-      </div>
-    </section>
-
-    <section id="buscar">
-      <div class="container">
-        <h2 class="section-title">Encontre um músico</h2>
-        <p class="section-sub">Utilize os filtros para localizar o profissional ideal.</p>
-        <div class="panel">
-          <div class="filters">
-            <div class="field"><label for="fNome">Nome artístico</label><input id="fNome" type="search" placeholder="Ex.: Ana ou Banda Aurora"></div>
-            <div class="field"><label for="fEstilo">Estilo musical</label><select id="fEstilo"><option value="">Todos</option><option>Sertanejo</option><option>MPB</option><option>Rock</option><option>Pop</option><option>Pagode</option><option>Gospel</option><option>DJ / Eletrônica</option><option>Instrumental</option><option>Gaúcha</option><option>Outro</option></select></div>
-            <div class="field"><label for="fCidade">Cidade de atuação</label><input id="fCidade" type="search" placeholder="Ex.: Bagé"></div>
-            <div class="field"><label for="fValor">Valor máximo por hora</label><input id="fValor" type="number" min="0" step="10" placeholder="Ex.: 500"></div>
-            <button id="btnBuscar" class="btn" type="button">Buscar</button>
-          </div>
-        </div>
-        <div class="results-head"><h2>Profissionais</h2><span id="contador">0 resultados</span></div>
-        <div id="lista" class="cards" aria-live="polite"><div class="empty">Carregando músicos...</div></div>
-      </div>
-    </section>
-
-    <section id="como">
-      <div class="container">
-        <h2 class="section-title">Como funciona</h2>
-        <div class="steps">
-          <article class="step"><b>1</b><h3>Pesquise</h3><p>Filtre músicos por nome, estilo, cidade e valor por hora.</p></article>
-          <article class="step"><b>2</b><h3>Compare</h3><p>Veja o perfil, agenda, cidades atendidas e valor informado.</p></article>
-          <article class="step"><b>3</b><h3>Solicite</h3><p>Informe a data, o local e a duração do evento para enviar a solicitação.</p></article>
-        </div>
-      </div>
-    </section>
-
-    <section id="acesso">
-      <div class="container">
-        <h2 class="section-title">Login</h2><p class="section-sub">Entre como músico ou contratante.</p>
-        <div class="panel">
-          <div class="tabs"><button type="button" class="tab active" data-login="contratante">Login de contratante</button><button type="button" class="tab" data-login="musico">Login de músico</button></div>
-          <div id="loginMensagem" class="notice" role="status" aria-live="polite"></div>
-          <form id="formLogin">
-            <input id="loginTipo" type="hidden" value="contratante">
-            <div class="field"><label for="loginEmail">E-mail</label><input id="loginEmail" type="email" autocomplete="username" required></div>
-            <div class="field"><label for="loginSenha">Senha</label><input id="loginSenha" type="password" minlength="8" autocomplete="current-password" required></div>
-            <button class="btn full" type="submit">Entrar</button>
-            <button id="btnEsqueci" class="btn secondary full" type="button">Esqueci minha senha</button>
-          </form>
-          <div id="recuperacaoBox" class="hidden recovery-box">
-            <h3>Recuperação de senha</h3><p>Informe o e-mail cadastrado. Você receberá um link para criar uma nova senha.</p>
-            <form id="formRecuperacao">
-              <div class="field full"><label for="recEmail">E-mail cadastrado</label><input id="recEmail" type="email" autocomplete="email" required></div>
-              <button class="btn full" type="submit">Enviar recuperação</button>
-              <button id="btnReenviar" class="btn secondary full" type="button" disabled>Reenviar e-mail</button>
-              <small id="reenvioTempo" class="full"></small>
-            </form>
-            <div id="recMensagem" class="notice" role="status" aria-live="polite"></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section id="cadastro">
-      <div class="container">
-        <h2 class="section-title">Crie sua conta</h2><p class="section-sub">Escolha o tipo de cadastro.</p>
-        <div class="panel">
-          <div class="tabs"><button type="button" class="tab active" data-form="contratante">Quero contratar</button><button type="button" class="tab" data-form="musico">Sou músico</button></div>
-          <div id="mensagem" class="notice" role="status" aria-live="polite"></div>
-          <form id="formContratante">
-            <div class="field"><label for="cNome">Nome completo</label><input id="cNome" maxlength="100" required></div>
-            <div class="field"><label for="cCpf">CPF</label><input id="cCpf" maxlength="14" inputmode="numeric" placeholder="000.000.000-00" required></div>
-            <div class="field"><label for="cEmail">E-mail</label><input id="cEmail" type="email" autocomplete="email" required></div>
-            <div class="field"><label for="cTel">Telefone/WhatsApp</label><input id="cTel" type="tel" maxlength="30" required></div>
-            <div class="field"><label for="cCidade">Cidade e estado</label><input id="cCidade" placeholder="Ex.: Bagé - RS" required></div>
-            <div class="field"><label for="cSenha">Senha</label><input id="cSenha" type="password" minlength="8" autocomplete="new-password" required></div>
-            <label class="checkbox full"><input id="cTermos" type="checkbox" required> Concordo com os Termos de Uso e a Política de Privacidade.</label>
-            <button class="btn full" type="submit">Criar conta de contratante</button>
-          </form>
-
-          <form id="formMusico" class="hidden">
-            <div class="field"><label for="mNome">Nome artístico</label><input id="mNome" maxlength="100" required></div>
-            <div class="field"><label for="mEstilo">Estilo musical</label><select id="mEstilo" required><option value="">Selecione</option><option>Sertanejo</option><option>MPB</option><option>Rock</option><option>Pop</option><option>Pagode</option><option>Gospel</option><option>DJ / Eletrônica</option><option>Instrumental</option><option>Gaúcha</option><option>Outro</option></select></div>
-            <div class="field"><label for="mEmail">E-mail</label><input id="mEmail" type="email" autocomplete="email" required></div>
-            <div class="field"><label for="mTel">Telefone/WhatsApp</label><input id="mTel" type="tel" maxlength="30" required></div>
-            <div class="field"><label for="mCidade">Cidade onde mora</label><input id="mCidade" placeholder="Ex.: Bagé - RS" required></div>
-            <div class="field"><label for="mValor">Valor por hora</label><input id="mValor" type="number" min="1" step="1" required></div>
-            <div class="field full"><label for="mAtuacao">Cidades onde atua</label><input id="mAtuacao" placeholder="Ex.: Bagé, Pelotas, Rio Grande" required><small>Separe as cidades por vírgula.</small></div>
-            <div class="field full"><label for="mAgenda">Agenda e disponibilidade</label><textarea id="mAgenda" rows="3" placeholder="Ex.: sextas, sábados e domingos" required></textarea></div>
-            <div class="field full"><label for="mFoto">Foto do músico</label><input id="mFoto" type="file" accept="image/jpeg,image/png,image/webp"><small>JPG, PNG ou WEBP, com até 2 MB.</small></div>
-            <div class="field full"><label for="mBio">Apresentação</label><textarea id="mBio" rows="4" maxlength="1000" placeholder="Conte sobre sua experiência e repertório."></textarea></div>
-            <div class="field"><label for="mSenha">Senha</label><input id="mSenha" type="password" minlength="8" autocomplete="new-password" required></div>
-            <label class="checkbox full"><input id="mTermos" type="checkbox" required> Concordo com os Termos de Uso e a Política de Privacidade.</label>
-            <button class="btn full" type="submit">Criar conta de músico</button>
-          </form>
-        </div>
-      </div>
-    </section>
-  </main>
-
- <section id="assinatura-musico">
-  <div class="container">
-    <h2 class="section-title">
-      Plano TocaAí Músico
-    </h2>
-
-    <p class="section-sub">
-      Publique e mantenha seu perfil profissional
-      visível por R$ 29,90 por mês.
-      O acesso dos contratantes continua gratuito.
-    </p>
-
-    <div
-      class="panel"
-      style="
-        max-width: 620px;
-        margin: auto;
-        text-align: center;
-      "
-    >
-      <span class="tag">
-        Plano mensal para músicos
-      </span>
-
-      <h3 style="font-size: 1.6rem;">
-        TocaAí Músico
-      </h3>
-
-      <div class="price" style="font-size: 2rem;">
-        R$ 29,90
-
-        <small
-          style="
-            font-size: 0.9rem;
-            color: var(--muted);
-          "
-        >
-          /mês
-        </small>
-      </div>
-
-      <p style="color: var(--muted);">
-        Assinatura mensal realizada no ambiente
-        seguro do Mercado Pago.
-      </p>
-
-      <ul
-        style="
-          text-align: left;
-          color: var(--muted);
-          max-width: 430px;
-          margin: 20px auto;
-        "
-      >
-        <li>Perfil profissional publicado</li>
-        <li>Foto, agenda e cidades de atuação</li>
-        <li>Exibição na pesquisa de músicos</li>
-        <li>Recebimento de solicitações</li>
-        <li>Renovação mensal</li>
-      </ul>
-
-      <button
-        id="btnAssinarMusico"
-        class="btn"
-        type="button"
-      >
-        Assinar por R$ 29,90/mês
-      </button>
-
-      <div
-        id="assinaturaMensagem"
-        class="notice"
-        role="status"
-        aria-live="polite"
-        style="margin-top: 16px;"
-      ></div>
-    </div>
-  </div>
-</section>
-  
-  <div id="modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitulo">
-    <div class="modal-box">
-      <div class="modal-top"><h2 id="modalTitulo">Solicitar contratação</h2><button id="fechar" class="close" type="button" aria-label="Fechar">×</button></div>
-      <p id="modalTexto"></p>
-      <form id="formPedido">
-        <input id="pMusicoId" type="hidden"><input id="pValorHora" type="hidden">
-        <div class="field"><label for="pData">Data do evento</label><input id="pData" type="date" required></div>
-        <div class="field"><label for="pHoras">Quantidade de horas</label><input id="pHoras" type="number" min="1" max="24" value="2" required></div>
-        <div class="field full"><label for="pLocal">Local do evento</label><input id="pLocal" required></div>
-        <div class="field full"><label for="pMensagem">Mensagem ao músico</label><textarea id="pMensagem" rows="3" maxlength="1000"></textarea></div>
-        <div id="estimativa" class="full price"></div>
-        <button class="btn full" type="submit">Enviar solicitação</button>
-      </form>
-    </div>
-  </div>
-
-  <footer><div class="container"><strong>TocaAí</strong><p>Encontre o talento certo para seu evento.</p></div></footer>
-
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="./config.js"></script>
-  <script src="./app.js"></script>
-</body>
-</html>
+import { createClient } from 'jsr:@supabase/supabase-js@2';
+const ORIGIN='https://pedruzim.github.io';
+const cors={'Access-Control-Allow-Origin':ORIGIN,'Access-Control-Allow-Headers':'authorization, apikey, content-type, x-client-info','Access-Control-Allow-Methods':'POST, GET, OPTIONS'};
+const json=(data:unknown,status=200)=>new Response(JSON.stringify(data),{status,headers:{...cors,'Content-Type':'application/json'}});
+const page=(text:string,status=200)=>new Response(`<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>TocaAí</title><body style="font:18px system-ui;background:#171329;color:white;padding:3rem"><h1>TocaAí 🎵</h1><p>${text}</p><a style="color:#c4b5fd" href="https://pedruzim.github.io/TocaAi/">Voltar ao TocaAí</a></body></html>`,{status,headers:{'Content-Type':'text/html; charset=utf-8'}});
+const encoder=new TextEncoder();
+async function hash(value:string){const digest=await crypto.subtle.digest('SHA-256',encoder.encode(value));return Array.from(new Uint8Array(digest)).map(x=>x.toString(16).padStart(2,'0')).join('')}
+const esc=(s:string)=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]!));
+async function send(to:string,subject:string,html:string){const key=Deno.env.get('RESEND_API_KEY'),from=Deno.env.get('TOCAI_EMAIL_FROM');if(!key||!from)throw Error('Configure RESEND_API_KEY e TOCAI_EMAIL_FROM');const r=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:`Bearer ${key}`,'Content-Type':'application/json'},body:JSON.stringify({from,to,subject,html})});if(!r.ok)throw Error('Falha no envio do e-mail')}
+Deno.serve(async req=>{
+ if(req.method==='OPTIONS')return new Response('ok',{headers:cors});
+ const url=Deno.env.get('SUPABASE_URL'),key=Deno.env.get('TOCAI_SECRET_KEY');if(!url||!key)return json({error:'Servidor não configurado'},503);
+ const db=createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false}});
+ try{
+  if(req.method==='POST'){
+   if(req.headers.get('origin')!==ORIGIN)return json({error:'Origem não permitida'},403);
+   const body=await req.json();const id=String(body.musician_id||'');const name=String(body.guest_name||'').trim(),email=String(body.guest_email||'').trim().toLowerCase(),phone=String(body.guest_phone||'').trim(),place=String(body.event_location||'').trim(),date=String(body.event_date||''),hours=Number(body.hours),message=String(body.message||'').trim();
+   if(!/^[0-9a-f-]{36}$/i.test(id)||name.length<2||name.length>100||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||email.length>254||phone.length<8||phone.length>30||place.length<2||place.length>180||message.length>1000||!Number.isInteger(hours)||hours<1||hours>24||!/^\d{4}-\d{2}-\d{2}$/.test(date)||date<new Date().toISOString().slice(0,10))return json({error:'Revise os dados da solicitação.'},400);
+   const {data:musician,error:me}=await db.from('musician_profiles').select('user_id,artistic_name,active').eq('user_id',id).maybeSingle();if(me||!musician?.active)return json({error:'Músico indisponível.'},404);
+   const {data:sub}=await db.from('musician_subscriptions').select('status,current_period_end').eq('musician_id',id).maybeSingle();if(sub?.status!=='active'||(sub.current_period_end&&new Date(sub.current_period_end)<=new Date()))return json({error:'Este músico não está disponível para contratação.'},403);
+   const {data:recent}=await db.from('guest_hiring_requests').select('id').eq('guest_email',email).gte('created_at',new Date(Date.now()-60*60*1000).toISOString()).limit(3);if((recent||[]).length>=3)return json({error:'Limite de solicitações atingido. Tente mais tarde.'},429);
+   const {data:profile,error:pe}=await db.from('profiles').select('full_name,phone').eq('id',id).single();if(pe||!profile)return json({error:'Perfil indisponível.'},404);
+   const {data:authUser,error:ae}=await db.auth.admin.getUserById(id);if(ae||!authUser.user?.email)return json({error:'Contato do músico indisponível.'},503);
+   const token=crypto.randomUUID()+crypto.randomUUID();const tokenHash=await hash(token);
+   const {data:record,error:ie}=await db.from('guest_hiring_requests').insert({musician_id:id,guest_name:name,guest_email:email,guest_phone:phone,event_date:date,hours,event_location:place,message,acceptance_hash:tokenHash}).select('id').single();if(ie)throw ie;
+   const accept=`${url}/functions/v1/solicitar-contratacao?accept=${encodeURIComponent(token)}`;
+   try{await send(authUser.user.email,'Nova solicitação no TocaAí',`<h2>Olá, ${esc(musician.artistic_name)}!</h2><p>Você recebeu uma proposta para <b>${esc(date)}</b>, ${hours} hora(s), em ${esc(place)}.</p><p>${esc(message)}</p><p>Os contatos serão trocados somente após sua aceitação.</p><p><a href="${accept}">Aceitar solicitação e compartilhar contatos</a></p><p>O link expira em 7 dias.</p>`)}catch(e){await db.from('guest_hiring_requests').delete().eq('id',record.id);throw e}
+   return json({ok:true});
+  }
+  if(req.method==='GET'){
+   const token=new URL(req.url).searchParams.get('accept');if(!token||token.length>200)return page('Link inválido.',400);
+   const tokenHash=await hash(token);const {data:r}=await db.from('guest_hiring_requests').select('*').eq('acceptance_hash',tokenHash).maybeSingle();if(!r||r.status!=='pending'||new Date(r.expires_at)<new Date())return page('Solicitação não encontrada, já utilizada ou expirada.',410);
+   const {data:p}=await db.from('profiles').select('full_name,phone').eq('id',r.musician_id).single();const {data:mu}=await db.from('musician_profiles').select('artistic_name').eq('user_id',r.musician_id).single();const {data:authUser}=await db.auth.admin.getUserById(r.musician_id);if(!p?.phone||!authUser.user?.email)return page('O músico precisa cadastrar um telefone de contato antes de aceitar.',400);
+   const {data:updated,error}=await db.from('guest_hiring_requests').update({status:'accepted',accepted_at:new Date().toISOString()}).eq('id',r.id).eq('status','pending').select('id').maybeSingle();if(error||!updated)return page('Esta solicitação já foi processada.',409);
+   await Promise.all([send(r.guest_email,'Contato liberado - TocaAí',`<h2>Seu pedido foi aceito!</h2><p>Músico: ${esc(mu?.artistic_name||p.full_name)}</p><p>E-mail: ${esc(authUser.user.email)}</p><p>WhatsApp: ${esc(p.phone)}</p><p>Evento: ${esc(r.event_date)} em ${esc(r.event_location)}</p>`),send(authUser.user.email,'Contato do contratante - TocaAí',`<h2>Solicitação aceita</h2><p>Contratante: ${esc(r.guest_name)}</p><p>E-mail: ${esc(r.guest_email)}</p><p>WhatsApp: ${esc(r.guest_phone)}</p><p>Evento: ${esc(r.event_date)} em ${esc(r.event_location)}</p>`)]);
+   return page('Solicitação aceita. Os contatos foram enviados por e-mail para ambas as partes.');
+  }
+  return json({error:'Método não permitido'},405);
+ }catch(e){console.error('Erro na solicitação:',e);return json({error:'Não foi possível concluir a solicitação. Tente novamente.'},500)}
+});
